@@ -2,5 +2,6 @@
   "cpu": 80,
   "mem": 85,
   "disk": 90,
-  "loss": 5
+  "loss": 5,
+  "failed_logins": 10
 }
