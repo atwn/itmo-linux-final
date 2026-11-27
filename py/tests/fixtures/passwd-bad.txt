@@ -1,0 +1,3 @@
+root:x:0:0:root:/root:/bin/bash
+intruder:x:0:0:Intruder:/home/intruder:/bin/bash
+broken:line
