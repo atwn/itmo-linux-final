@@ -1,0 +1,15 @@
+# Generated runtime data and evidence
+logs/
+screenshots/
+report/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Course source material stays in the local workspace
+materials/
+Условие.pdf
+
+# Local secrets and temporary files
+.secrets/
+*.tar.gz
