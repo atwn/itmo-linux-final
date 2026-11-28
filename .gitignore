@@ -1,7 +1,9 @@
 # Generated runtime data and evidence
 logs/
 screenshots/
-report/
+report/_build/
+report/*.tmp
+report/.~lock.*
 __pycache__/
 *.py[cod]
 .pytest_cache/
