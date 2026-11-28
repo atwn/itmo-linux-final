@@ -13,3 +13,4 @@ materials/
 # Local secrets and temporary files
 .secrets/
 *.tar.gz
+conf/protected-ips.local

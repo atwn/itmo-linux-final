@@ -1,0 +1,10 @@
+{
+  "period": {"from": "demo", "to": "demo"},
+  "counts": {"total": 0, "matched_errors": 0, "unparsed": 0},
+  "top_errors": [],
+  "top_failed_ips": [
+    {"ip": "198.51.100.77", "count": 11},
+    {"ip": "192.168.142.134", "count": 11},
+    {"ip": "999.1.2.3", "count": 11}
+  ]
+}
