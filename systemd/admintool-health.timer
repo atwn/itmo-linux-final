@@ -1,0 +1,9 @@
+[Unit]
+Description=Run admintool health and audit every 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+Unit=admintool-health.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=Admintool daily log analysis and response
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/opt/admintool
+ExecStart=/usr/bin/flock -w 120 -E 3 /run/admintool.lock /opt/admintool/bin/admintool.sh --logs --respond
+SuccessExitStatus=1 2
+StandardOutput=append:/var/log/admintool/systemd.log
+StandardError=append:/var/log/admintool/systemd.log

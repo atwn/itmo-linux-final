@@ -1,0 +1,11 @@
+[Unit]
+Description=Admintool weekly HTML report
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/opt/admintool
+ExecStart=/usr/bin/flock -w 120 -E 3 /run/admintool.lock /opt/admintool/bin/admintool.sh --report --format html
+SuccessExitStatus=1 2
+StandardOutput=append:/var/log/admintool/systemd.log
+StandardError=append:/var/log/admintool/systemd.log

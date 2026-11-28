@@ -1,0 +1,9 @@
+[Unit]
+Description=Run admintool HTML report each Monday at 04:00
+
+[Timer]
+OnCalendar=Mon *-*-* 04:00:00
+Unit=admintool-report.service
+
+[Install]
+WantedBy=timers.target

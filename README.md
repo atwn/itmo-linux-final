@@ -274,3 +274,49 @@ bash bin/admintool.sh --report --format html
 После всех выбранных шагов общий код равен `0`, `1` при предупреждениях или `2` при критичных признаках.
 Если шаг завершился ошибкой, сценарий пишет причину в `logs/admintool.err` и возвращает `3`.
 Код `2` после `--all` означает, что последовательность дошла до конца и в аудите или мониторинге есть критичные признаки.
+
+## Пункт 7. Запуск по расписанию через systemd
+
+Три пары файлов в `systemd/` запускают мониторинг и аудит, анализ журналов и реагирование, а также HTML-отчёт.
+Службы работают от root с `WorkingDirectory=/opt/admintool`.
+Файлы сценариев, модулей и конфигурации следует установить в `/opt/admintool` до включения таймеров.
+Локальный `conf/protected-ips.local` должен содержать адреса административных клиентов и не публикуется в Git.
+
+| Таймер | Расписание | Команда службы |
+| --- | --- | --- |
+| `admintool-health.timer` | Каждые 15 минут: `OnCalendar=*:0/15`. | `admintool.sh --health --audit` |
+| `admintool-logs.timer` | Ежедневно в 03:30: `OnCalendar=*-*-* 03:30:00`. | `admintool.sh --logs --respond` |
+| `admintool-report.timer` | Каждый понедельник в 04:00: `OnCalendar=Mon *-*-* 04:00:00`. | `admintool.sh --report --format html` |
+
+Для подготовки каталогов и файлов выполните из каталога проекта:
+
+```bash
+sudo install -d -m 755 /opt/admintool /opt/admintool/logs /var/log/admintool
+sudo cp -a bin py conf /opt/admintool/
+sudo chown -R root:root /opt/admintool
+sudo chmod 600 /opt/admintool/conf/protected-ips.local
+sudo install -m 644 systemd/admintool-*.service systemd/admintool-*.timer /etc/systemd/system/
+```
+
+После проверки конфигурации загрузите unit-файлы и включите таймеры:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now admintool-health.timer admintool-logs.timer admintool-report.timer
+systemctl list-timers 'admintool-*'
+```
+
+`Type=oneshot` означает разовый запуск каждой службы.
+`SuccessExitStatus=1 2` считает предупреждения и критичные находки завершённой проверкой, а код `3` оставляет ошибкой службы.
+`StandardOutput=append:/var/log/admintool/systemd.log` и такой же `StandardError` дописывают вывод сценария в отдельный файл.
+Журнал `logs/admintool.log` внутри `/opt/admintool` содержит коды и длительность шагов.
+Команда `journalctl -u admintool-logs.service --no-pager` показывает события запуска и завершения службы от systemd.
+
+Все три службы используют `flock -w 120 -E 3 /run/admintool.lock`.
+Если таймеры срабатывают одновременно, следующий запуск ждёт освобождения блокировки не более 120 секунд.
+При превышении ожидания `-E 3` возвращает код 3, чтобы systemd отметил запуск как ошибочный.
+Параметр `-w 120` задаёт время ожидания в секундах.
+
+Для ручной проверки установленной службы используйте `sudo systemctl start admintool-logs.service`.
+Текущее состояние показывают `systemctl status admintool-logs.service` и `systemctl list-timers 'admintool-*'`.
+Если служба не запустилась, проверьте `journalctl -u admintool-logs.service`, `/var/log/admintool/systemd.log` и права на `/opt/admintool`.
